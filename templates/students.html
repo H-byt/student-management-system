@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block page_subtitle %}Manage all student records{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('add_student') }}" class="btn btn-primary">
+  <i class="ti ti-user-plus"></i> Add Student
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">All Students</span>
+    <form method="GET" style="display:flex;gap:10px;align-items:center">
+      <div class="search-box">
+        <i class="ti ti-search search-icon"></i>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search name, roll, dept...">
+      </div>
+      <button type="submit" class="btn btn-ghost btn-sm">Search</button>
+      {% if q %}<a href="{{ url_for('students') }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Roll No</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if students %}
+          {% for s in students %}
+          <tr>
+            <td style="color:var(--text3)">{{ loop.index }}</td>
+            <td><span style="font-family:var(--mono);font-size:12px;color:var(--accent)">{{ s.roll_no }}</span></td>
+            <td style="font-weight:500;color:var(--text)">{{ s.name }}</td>
+            <td><span class="badge badge-purple">{{ s.department or '—' }}</span></td>
+            <td><span class="badge badge-blue">Year {{ s.year }}</span></td>
+            <td>{{ s.email or '—' }}</td>
+            <td>{{ s.phone or '—' }}</td>
+            <td>
+              <div style="display:flex;gap:6px">
+                <a href="{{ url_for('view_student', sid=s.id) }}" class="btn btn-ghost btn-sm" title="View">
+                  <i class="ti ti-eye"></i>
+                </a>
+                <a href="{{ url_for('edit_student', sid=s.id) }}" class="btn btn-ghost btn-sm" title="Edit">
+                  <i class="ti ti-edit"></i>
+                </a>
+                <a href="{{ url_for('delete_student', sid=s.id) }}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete {{ s.name }}?')" title="Delete">
+                  <i class="ti ti-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">
+              {% if q %}No results for "{{ q }}"{% else %}No students added yet{% endif %}
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

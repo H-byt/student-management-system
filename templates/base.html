@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SMS{% endblock %} — Student Management</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <span>EduManage</span>
+      <small>Student Portal</small>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <i class="ti ti-layout-dashboard icon"></i> Dashboard
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Manage</div>
+      <a href="{{ url_for('students') }}" class="nav-link {% if request.endpoint in ['students','add_student','edit_student','view_student'] %}active{% endif %}">
+        <i class="ti ti-users icon"></i> Students
+      </a>
+      <a href="{{ url_for('attendance') }}" class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">
+        <i class="ti ti-calendar-check icon"></i> Attendance
+      </a>
+      <a href="{{ url_for('marks') }}" class="nav-link {% if request.endpoint == 'marks' %}active{% endif %}">
+        <i class="ti ti-chart-bar icon"></i> Marks
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.user[0].upper() }}</div>
+      <div>
+        <div class="user-name">{{ session.user }}</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+      <i class="ti ti-logout"></i> Sign out
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title">{% block page_title %}{% endblock %}</div>
+      <div class="page-subtitle">{% block page_subtitle %}{% endblock %}</div>
+    </div>
+    <div>{% block topbar_actions %}{% endblock %}</div>
+  </div>
+
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">
+          <i class="ti ti-{% if cat == 'success' %}circle-check{% else %}alert-circle{% endif %}"></i>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

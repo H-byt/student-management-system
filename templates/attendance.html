@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block page_subtitle %}Mark daily attendance{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px">
+  <div class="card-header"><span class="card-title">Select Date & Subject</span></div>
+  <div class="card-body">
+    <form method="GET" style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="date" value="{{ sel_date }}" style="width:auto">
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select name="subject" style="width:200px">
+          <option value="">Select subject</option>
+          {% for sub in ['Mathematics','Physics','Chemistry','Electronics','Programming','DBMS','Networks','DSA','OS','Signals'] %}
+          <option value="{{ sub }}" {% if subject == sub %}selected{% endif %}>{{ sub }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-ghost">Load</button>
+    </form>
+  </div>
+</div>
+
+{% if subject and students %}
+<form method="POST">
+  <input type="hidden" name="date" value="{{ sel_date }}">
+  <input type="hidden" name="subject" value="{{ subject }}">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <i class="ti ti-calendar-check" style="margin-right:6px"></i>
+        {{ subject }} — {{ sel_date }}
+      </span>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="markAll('Present')">✓ All Present</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="markAll('Absent')">✗ All Absent</button>
+        <button type="submit" class="btn btn-success">
+          <i class="ti ti-device-floppy"></i> Save
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="att-grid">
+        {% for s in students %}
+        <div class="att-card">
+          <div>
+            <div class="att-name">{{ s.name }}</div>
+            <div class="att-roll">{{ s.roll_no }} · {{ s.department }}</div>
+          </div>
+          <div class="att-toggle">
+            <input type="radio" name="att_{{ s.id }}" id="p_{{ s.id }}" value="Present"
+              {% if existing.get(s.id) == 'Present' or (not existing and True) %}checked{% endif %}>
+            <label for="p_{{ s.id }}" class="present"><i class="ti ti-check"></i> P</label>
+
+            <input type="radio" name="att_{{ s.id }}" id="a_{{ s.id }}" value="Absent"
+              {% if existing.get(s.id) == 'Absent' %}checked{% endif %}>
+            <label for="a_{{ s.id }}" class="absent"><i class="ti ti-x"></i> A</label>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div style="margin-top:20px;display:flex;justify-content:flex-end">
+        <button type="submit" class="btn btn-success">
+          <i class="ti ti-device-floppy"></i> Save Attendance
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+{% elif subject %}
+  <div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--text3)">No students found. Add students first.</div></div>
+{% else %}
+  <div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--text3)">Select a date and subject above to mark attendance.</div></div>
+{% endif %}
+
+<script>
+function markAll(status) {
+  document.querySelectorAll('input[type=radio]').forEach(r => {
+    if (r.value === status) r.checked = true;
+  });
+}
+</script>
+{% endblock %}

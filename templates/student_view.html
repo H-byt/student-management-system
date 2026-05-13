@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block page_title %}{{ student.name }}{% endblock %}
+{% block page_subtitle %}Roll No: {{ student.roll_no }}{% endblock %}
+
+{% block topbar_actions %}
+<div style="display:flex;gap:10px">
+  <a href="{{ url_for('edit_student', sid=student.id) }}" class="btn btn-ghost"><i class="ti ti-edit"></i> Edit</a>
+  <a href="{{ url_for('students') }}" class="btn btn-ghost"><i class="ti ti-arrow-left"></i> Back</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:20px">
+
+  <!-- Profile card -->
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-body" style="text-align:center">
+        <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+                    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 14px">
+          {{ student.name[0].upper() }}
+        </div>
+        <div style="font-size:18px;font-weight:600;margin-bottom:4px">{{ student.name }}</div>
+        <div style="font-family:var(--mono);font-size:13px;color:var(--accent)">{{ student.roll_no }}</div>
+        <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-purple">{{ student.department }}</span>
+          <span class="badge badge-blue">Year {{ student.year }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><span class="card-title">Contact</span></div>
+      <div class="card-body">
+        <div class="info-item" style="margin-bottom:8px">
+          <div class="info-label">Email</div>
+          <div class="info-value" style="font-size:13px">{{ student.email or '—' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Phone</div>
+          <div class="info-value">{{ student.phone or '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance summary -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Attendance</span></div>
+      <div class="card-body">
+        <div style="text-align:center;margin-bottom:14px">
+          <div style="font-size:36px;font-weight:700;color:{% if pct >= 75 %}var(--success){% elif pct >= 60 %}var(--warning){% else %}var(--danger){% endif %}">{{ pct }}%</div>
+          <div style="font-size:12px;color:var(--text3)">{{ present_att }} / {{ total_att }} classes</div>
+        </div>
+        <div class="progress">
+          <div class="progress-bar {% if pct >= 75 %}green{% elif pct >= 60 %}amber{% else %}red{% endif %}" style="width:{{ pct }}%"></div>
+        </div>
+        {% if pct < 75 %}
+        <p style="margin-top:10px;font-size:12px;color:var(--danger);text-align:center">⚠ Below 75% threshold</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div>
+    <!-- Marks -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <span class="card-title"><i class="ti ti-chart-bar" style="margin-right:6px"></i>Marks</span>
+        <a href="{{ url_for('marks') }}" class="btn btn-ghost btn-sm">Add Marks</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Subject</th><th>Exam</th><th>Marks</th><th>Percentage</th></tr>
+          </thead>
+          <tbody>
+            {% if marks %}
+              {% for m in marks %}
+              <tr>
+                <td style="color:var(--text)">{{ m.subject }}</td>
+                <td><span class="badge badge-amber">{{ m.exam_type }}</span></td>
+                <td style="font-weight:600">{{ m.marks }} / {{ m.max_marks }}</td>
+                <td>
+                  {% set pct_m = (m.marks / m.max_marks * 100) | round | int %}
+                  <span style="color:{% if pct_m >= 75 %}var(--success){% elif pct_m >= 50 %}var(--warning){% else %}var(--danger){% endif %}">
+                    {{ pct_m }}%
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3)">No marks recorded</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Attendance log -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="ti ti-calendar" style="margin-right:6px"></i>Attendance Log</span>
+      </div>
+      <div class="table-wrap" style="max-height:280px;overflow-y:auto">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Subject</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% if attendance %}
+              {% for a in attendance %}
+              <tr>
+                <td>{{ a.date }}</td>
+                <td>{{ a.subject }}</td>
+                <td>
+                  <span class="badge {% if a.status == 'Present' %}badge-green{% else %}badge-red{% endif %}">
+                    {{ a.status }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text3)">No attendance records</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

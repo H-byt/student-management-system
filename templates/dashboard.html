@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ session.user }}{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="ti ti-users"></i></div>
+    <div>
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="ti ti-user-check"></i></div>
+    <div>
+      <div class="stat-value">{{ present }}</div>
+      <div class="stat-label">Present Today</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="ti ti-user-x"></i></div>
+    <div>
+      <div class="stat-value">{{ absent }}</div>
+      <div class="stat-label">Absent Today</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="ti ti-building"></i></div>
+    <div>
+      <div class="stat-value">{{ dept_data | length }}</div>
+      <div class="stat-label">Departments</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+  <!-- Dept breakdown -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-chart-pie" style="margin-right:6px"></i>Dept. Breakdown</span>
+    </div>
+    <div class="card-body">
+      {% if dept_data %}
+        {% for row in dept_data %}
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:13px">{{ row.department or 'Unspecified' }}</span>
+            <span style="font-size:13px;font-weight:600;color:var(--accent)">{{ row.cnt }}</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar green" style="width:{{ (row.cnt / total * 100) | round }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text3);font-size:14px;text-align:center;padding:20px 0">No students yet</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent students -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-clock" style="margin-right:6px"></i>Recently Added</span>
+      <a href="{{ url_for('students') }}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      {% if recent %}
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Roll No</th>
+            <th>Dept</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in recent %}
+          <tr>
+            <td><a href="{{ url_for('view_student', sid=s.id) }}" style="color:var(--accent);text-decoration:none">{{ s.name }}</a></td>
+            <td><span style="font-family:var(--mono);font-size:12px">{{ s.roll_no }}</span></td>
+            <td><span class="badge badge-blue">{{ s.department or '—' }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p style="color:var(--text3);font-size:14px;text-align:center;padding:30px">No students added yet</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick actions -->
+<div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+  <a href="{{ url_for('add_student') }}" class="btn btn-primary"><i class="ti ti-user-plus"></i> Add Student</a>
+  <a href="{{ url_for('attendance') }}" class="btn btn-ghost"><i class="ti ti-calendar-check"></i> Mark Attendance</a>
+  <a href="{{ url_for('marks') }}" class="btn btn-ghost"><i class="ti ti-chart-bar"></i> Enter Marks</a>
+</div>
+{% endblock %}

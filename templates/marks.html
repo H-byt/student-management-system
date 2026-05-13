@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Marks{% endblock %}
+{% block page_title %}Marks{% endblock %}
+{% block page_subtitle %}Record and view student marks{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start">
+
+  <!-- Add marks form -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-plus" style="margin-right:6px"></i>Add Marks</span>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Student</label>
+          <select name="student_id" required>
+            <option value="">Select student</option>
+            {% for s in students %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.roll_no }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Subject</label>
+          <select name="subject" required>
+            <option value="">Select subject</option>
+            {% for sub in ['Mathematics','Physics','Chemistry','Electronics','Programming','DBMS','Networks','DSA','OS','Signals'] %}
+            <option value="{{ sub }}">{{ sub }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Exam Type</label>
+          <select name="exam_type" required>
+            <option value="">Select type</option>
+            <option>Internal 1</option>
+            <option>Internal 2</option>
+            <option>Internal 3</option>
+            <option>Model Exam</option>
+            <option>Final Exam</option>
+            <option>Assignment</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+          <div class="form-group">
+            <label>Marks Scored</label>
+            <input type="number" name="marks" min="0" max="200" required placeholder="e.g. 78">
+          </div>
+          <div class="form-group">
+            <label>Max Marks</label>
+            <input type="number" name="max_marks" min="1" max="200" value="100" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+          <i class="ti ti-plus"></i> Add Marks
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Marks table -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Recent Marks Records</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Subject</th>
+            <th>Exam</th>
+            <th>Marks</th>
+            <th>%</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if all_marks %}
+            {% for m in all_marks %}
+            {% set pct = (m.marks / m.max_marks * 100) | round | int %}
+            <tr>
+              <td>
+                <div style="font-weight:500;color:var(--text)">{{ m.name }}</div>
+                <div style="font-size:11px;font-family:var(--mono);color:var(--text3)">{{ m.roll_no }}</div>
+              </td>
+              <td>{{ m.subject }}</td>
+              <td><span class="badge badge-amber">{{ m.exam_type }}</span></td>
+              <td style="font-weight:600">{{ m.marks }}/{{ m.max_marks }}</td>
+              <td>
+                <span style="font-weight:600;color:{% if pct >= 75 %}var(--success){% elif pct >= 50 %}var(--warning){% else %}var(--danger){% endif %}">
+                  {{ pct }}%
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('delete_mark', mid=m.id) }}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this record?')">
+                  <i class="ti ti-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text3)">No marks recorded yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
